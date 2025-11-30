@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STERLA – Mindmap & Quiz</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,sans-serif;}
+body{height:100vh;background:linear-gradient(135deg,#e8f1ff,#ffffff);overflow:hidden;}
+a{text-decoration:none;}
+/* LOGIN PAGE */
+#loginPage{display:flex;height:100vh;}
+.login-left{flex:1;display:flex;justify-content:center;align-items:center;background:linear-gradient(135deg,#8e2de2,#4a00e0);position:relative;overflow:hidden;}
+.login-left h1{color:white;font-size:64px;background: rgba(255,255,255,0.1);padding:20px 40px;border-radius:20px;backdrop-filter:blur(15px);}
+.login-right{flex:1;display:flex;justify-content:center;align-items:center;}
+.login-card{width:350px;padding:30px;background: rgba(255,255,255,0.5);border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,0.1);backdrop-filter:blur(20px);text-align:center;animation:fadeUp 0.7s ease;}
+@keyframes fadeUp{from{opacity:0; transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+.login-card h2{font-size:32px;margin-bottom:20px;color:#0d47a1;}
+#nameInput{width:100%;padding:12px;border-radius:12px;border:2px solid #0d47a1;outline:none;font-size:16px;margin-bottom:20px;}
+.role-btn{width:48%;padding:12px;background:#0d47a1;color:white;border:none;margin:5px;border-radius:12px;cursor:pointer;transition:0.3s;}
+.role-btn:hover{background:#1565c0;}
+
+/* APP */
+#app{display:none;width:100%;height:100%;display:flex;overflow:hidden;}
+
+/* SIDEBAR */
+.sidebar{width:250px;background:rgba(255,255,255,0.3);backdrop-filter:blur(15px);border-right:2px solid rgba(255,255,255,0.4);height:100vh;position:relative;transition:width 0.3s;overflow-y:auto;}
+.sidebar.collapsed{width:70px;}
+.hamburger{position:absolute;top:20px;right:-40px;background:#0d47a1;color:white;padding:10px 14px;border-radius:12px;cursor:pointer;}
+.sidebar h2{color:#0d47a1;text-align:center;padding:20px 0;font-size:22px;}
+.sidebar.collapsed h2{display:none;}
+.nav-btn{width:100%;padding:15px;background:transparent;border:none;text-align:left;font-size:16px;cursor:pointer;color:#0d47a1;transition:0.2s;display:flex;align-items:center;}
+.nav-btn:hover{background:rgba(255,255,255,0.5);}
+.nav-icon{margin-right:10px;}
+.sidebar.collapsed .nav-text{display:none;}
+
+/* CONTENT */
+.content{width:100%;padding:30px;overflow-y:auto;}
+.content h1{color:#0d47a1;margin-bottom:20px;font-size:32px;}
+.subject-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.subject-card,.topic-card{background:rgba(255,255,255,0.5);padding:20px;border-radius:20px;box-shadow:0 5px 20px rgba(0,0,0,0.1);cursor:pointer;transition:0.3s;text-align:center;}
+.subject-card:hover,.topic-card:hover{transform:translateY(-5px);}
+.mindmap-bubble{display:inline-block;padding:12px 22px;background:#bbdefb;border-radius:50px;margin:10px;font-size:16px;color:#0d47a1;animation:bubble 0.4s ease;cursor:pointer;transition:0.3s;}
+.mindmap-bubble:hover{transform:scale(1.1);background:#90caf9;}
+@keyframes bubble{from{transform:scale(0.7);opacity:0;}to{transform:scale(1);opacity:1;}}
+.quiz-card,.worksheet-card,.hw-card{background:#ffffffaa;padding:20px;border-radius:15px;margin:10px 0;}
+textarea{resize:none;}
+#chatContainer{height:200px;overflow-y:scroll;border:1px solid #0d47a1;border-radius:12px;padding:10px;margin-bottom:10px;background:rgba(255,255,255,0.5);}
+#chatInput{width:80%;padding:10px;border-radius:10px;border:2px solid #0d47a1;}
+#sendBtn{padding:10px 15px;background:#0d47a1;color:white;border:none;border-radius:10px;cursor:pointer;}
+.mindmap-explanation{margin:10px 0;padding:10px;background:#e3f2fd;border-radius:10px;min-height:50px;}
+.subject-header{font-size:20px;margin:10px 0;color:#0d47a1;}
+</style>
+</head>
+<body>
+<div id="loginPage">
+<div class="login-left"><h1>STERLA</h1></div>
+<div class="login-right">
+<div class="login-card">
+<h2>Login</h2>
+<input id="nameInput" type="text" placeholder="Enter your name"/>
+<div>
+<button class="role-btn" onclick="login('student')">Student</button>
+<button class="role-btn" onclick="login('teacher')">Teacher</button>
+</div>
+</div>
+</div>
+</div>
+
+<div id="app">
+<div class="sidebar" id="sidebar">
+<div class="hamburger" onclick="toggleSidebar()">≡</div>
+<h2 id="userRoleTitle">Dashboard</h2>
+<button class="nav-btn" onclick="showPage('homePage')"><span class="nav-icon">🏠</span><span class="nav-text">Home</span></button>
+<button class="nav-btn" onclick="showPage('subjectsPage')"><span class="nav-icon">📘</span><span class="nav-text">Subjects</span></button>
+<button class="nav-btn" onclick="showPage('mindmapPage')"><span class="nav-icon">🧠</span><span class="nav-text">Mind Map</span></button>
+<button class="nav-btn" onclick="showPage('quizPage')"><span class="nav-icon">❓</span><span class="nav-text">Quiz</span></button>
+<button class="nav-btn" onclick="showPage('worksheetPage')"><span class="nav-icon">📄</span><span class="nav-text">Worksheet</span></button>
+<button class="nav-btn" onclick="showPage('homeworkPage')"><span class="nav-icon">📤</span><span class="nav-text">Submit Homework</span></button>
+<div id="teacherOnly" style="display:none;">
+<button class="nav-btn" onclick="showPage('studentListPage')"><span class="nav-icon">🧑‍🎓</span><span class="nav-text">View Students</span></button>
+<button class="nav-btn" onclick="showPage('teacherHWPage')"><span class="nav-icon">📥</span><span class="nav-text">View Homework</span></button>
+<button class="nav-btn" onclick="showPage('chatPage')"><span class="nav-icon">💬</span><span class="nav-text">Chat</span></button>
+</div>
+<!-- NEW FEATURES -->
+<button class="nav-btn" onclick="showPage('aiAssistantPage')"><span class="nav-icon">🤖</span><span class="nav-text">AI Study Assistant</span></button>
+<button class="nav-btn" onclick="showPage('mindmapExportPage')"><span class="nav-icon">📸</span><span class="nav-text">Export Mindmap</span></button>
+<button class="nav-btn" onclick="showPage('timedQuizPage')"><span class="nav-icon">⏱️</span><span class="nav-text">Timed Quiz</span></button>
+<button class="nav-btn" onclick="showPage('rewardsPage')"><span class="nav-icon">🏆</span><span class="nav-text">Rewards</span></button>
+<button class="nav-btn" onclick="showPage('progressPage')"><span class="nav-icon">📊</span><span class="nav-text">Progress</span></button>
+</div>
+
+<div class="content" id="content">
+<div id="homePage"><h1 id="welcomeHome">Welcome!</h1><p>Select an option from the sidebar to get started.</p></div>
+
+<div id="subjectsPage" style="display:none;">
+<h1>Choose a Subject</h1>
+<div id="subjectGrid" class="subject-grid"></div>
+<div id="topicContainer" class="subject-grid"></div>
+</div>
+
+<div id="mindmapPage" style="display:none;"><h1>Mind Map</h1><div id="mindmapContainer"></div><div id="mindmapExplanation" class="mindmap-explanation"></div></div>
+
+<div id="quizPage" style="display:none;"><h1>Quiz</h1><div id="quizContainer"></div></div>
+
+<div id="worksheetPage" style="display:none;"><h1>Worksheet</h1><div id="worksheetContainer"></div></div>
+
+<div id="homeworkPage" style="display:none;"><h1>Submit Homework</h1><textarea id="hwText" placeholder="Write your homework here"></textarea><br><button class="role-btn" onclick="submitHW()">Submit</button><div id="hwSubmitMsg"></div></div>
+
+<div id="studentListPage" style="display:none;"><h1>Students Logged In</h1><div id="studentList"></div></div>
+
+<div id="teacherHWPage" style="display:none;"><h1>Homework Submissions</h1><div id="allHW"></div></div>
+
+<div id="chatPage" style="display:none;"><h1>Class Chat</h1><div id="chatContainer"></div><input id="chatInput" placeholder="Type message"><button id="sendBtn">Send</button></div>
+
+<!-- NEW FEATURE PAGES -->
+<div id="aiAssistantPage" style="display:none;">
+<h1>AI Study Assistant</h1>
+<input type="text" id="aiTopicInput" placeholder="Enter topic"><button class="role-btn" onclick="getAISummary()">Get Summary</button>
+<div id="aiOutput" class="mindmap-explanation"></div>
+</div>
+
+<div id="mindmapExportPage" style="display:none;">
+<h1>Export Mindmap</h1>
+<button class="role-btn" onclick="exportMindmap()">Download Mindmap as Image</button>
+<div id="exportMsg"></div>
+</div>
+
+<div id="timedQuizPage" style="display:none;">
+<h1>Timed Quiz</h1>
+<div id="timedQuizContainer"></div>
+<div id="quizTimer" style="font-size:18px;margin-top:10px;"></div>
+</div>
+
+<div id="rewardsPage" style="display:none;">
+<h1>Rewards</h1>
+<div id="rewardsContainer">Points: <span id="points">0</span></div>
+</div>
+
+<div id="progressPage" style="display:none;">
+<h1>Progress Dashboard</h1>
+<div id="progressContainer"></div>
+</div>
+
+</div>
+</div>
+
+<script>
+// ---------------- GLOBAL VARIABLES ----------------
+let currentUser='', currentRole='', currentSubject='', currentTopic='';
+let students=[], homeworkData=[], chatHistory=[], points=0;
+let timedQuizInterval, timedQuizTime=60;
+
+// ---------------- SUBJECTS, TOPICS, MINDMAPS, QUIZ DATA ----------------
+let subjects={
+Math:{topics:['Direct & Inverse Variation','Cubes & Cube Roots','Squares & Square Roots','Algebraic Expressions']},
+Social:{topics:['Revolt of 1857','Causes','Leaders','Events','Impact']},
+Biology:{topics:['Microorganisms','Bacteria','Virus','Fungi']},
+Physics:{topics:['Force','Pressure','Work & Energy']},
+Chemistry:{topics:['Coal','Petroleum','Refining']},
+Computer:{topics:['Data & Its Types','Structured','Unstructured']},
+French:{topics:['ER Verb Conjugation','Basic Greetings']}
+};
+
+let mindmapData={
+Math:{'Inverse Variation':'y decreases when x increases, Example: x1=10,y1=6,x2=30 → y2=2','Direct Variation':'y increases as x increases, Example: y=2x','Algebraic Expressions':'Simplifying, Factorization, Substitution'},
+Social:{'Causes':'Economic & political reasons led to Revolt','Leaders':'Nana Saheb, Rani Laxmi Bai, Mangal Pandey','Events':'Battles, Uprisings, Massacres','Impact':'British reforms, Indian awakening'},
+Biology:{'Bacteria':'Single-celled, reproduce rapidly','Virus':'Needs host, causes disease','Fungi':'Yeast & molds, useful in fermentation'},
+Physics:{'Force':'F=m×a, pushes and pulls','Pressure':'P=F/A, examples: fluids','Work & Energy':'Work=Force×distance'},
+Chemistry:{'Coal':'Formed from dead vegetation over millions of years','Petroleum':'Fossil fuel refined to produce petrol, diesel','Refining':'Fractional distillation and uses'},
+Computer:{'Data Types':'String, Number, Boolean','Structured':'Tables, CSV','Unstructured':'Text, video, audio'},
+French:{'ER Rules':'Remove ER and add endings based on subject','Conjugation':'Je, Tu, Il/Elle forms','Examples':'Je parle, Tu parles, Il parle'}
+};
+
+let quizData={
+Math:[
+['If x and y vary inversely, x1=10,y1=6,x2=30. What is y2?',['2','3','6','5'],'2'],
+['Direct variation y=2x, if x=5 find y?',['10','7','5','15'],'10'],
+['Simplify: 2x+3x-5',['5x-5','5x','x','None'],'5x-5'],
+['Factor: x^2+5x',['x(x+5)','x^2+5','x+1','None'],'x(x+5)'],
+['Square root of 81?',['7','9','8','6'],'9']],
+Social:[
+['Year Revolt of 1857 started?',['1857','1856','1858','1855'],'1857'],
+['Leader at Kanpur?',['Nana Saheb','Rani Laxmi Bai','Mangal Pandey','Tantia Tope'],'Nana Saheb'],
+['Major battle site?',['Kanpur','Delhi','Lucknow','Meerut'],'Kanpur'],
+['Impact on British policies?',['Reforms','War','Trade','None'],'Reforms'],
+['Famous leader?',['Rani Laxmi Bai','Nana Saheb','Mangal Pandey','Tantia Tope'],'Rani Laxmi Bai']],
+Biology:[
+['Which microorganism used in bread?',['Yeast','Mold','Bacteria','Virus'],'Yeast'],
+['Causes malaria?',['Plasmodium','E.Coli','Yeast','Fungi'],'Plasmodium'],
+['Type of fungi in fermentation?',['Yeast','Mold','Bacteria','Virus'],'Yeast'],
+['Single-celled organisms?',['Bacteria','Yeast','Virus','Fungi'],'Bacteria'],
+['Helpful microorganism?',['Lactobacillus','Yeast','E.Coli','Plasmodium'],'Lactobacillus']],
+Physics:[
+['Force formula?',['F=m*a','F=m+a','F=m/a','F=m'],'F=m*a'],
+['Box mass 5kg, a=2 m/s². Find F.',['10N','5N','2N','None'],'10N'],
+['Pressure formula?',['P=F/A','P=F*A','P=F+A','None'],'P=F/A'],
+['Work done if F=10N,d=2m?',['20J','10J','5J','None'],'20J'],
+['Energy unit?',['Joule','Newton','Pascal','Watt'],'Joule']],
+Chemistry:[
+['Coal formed from?',['Dead vegetation','Animals','Minerals','Water'],'Dead vegetation'],
+['Petroleum refined to produce?',['Fuel','Plastic','Glass','None'],'Fuel'],
+['Refining process?',['Fractional distillation','Simple distillation','Filtration','Evaporation'],'Fractional distillation'],
+['Use of coal?',['Energy','Plastic','Glass','None'],'Energy'],
+['Use of petroleum?',['Fuel','Lubricants','Plastic','All'],'All']],
+Computer:[
+['Binary of 5?',['101','110','111','100'],'101'],
+['Text data type?',['String','Number','Boolean','Object'],'String'],
+['Example of structured data?',['Table','Video','Text','Audio'],'Table'],
+['Unstructured example?',['Video','Audio','Text','Table'],'Video'],
+['Data storage?',['Database','Cloud','File','RAM'],'Database']],
+French:[
+['Je+parler=?',['Je parle','Tu parle','Il parle','Nous parlons'],'Je parle'],
+['ER verb ending for il?',['e','es','ons','ent'],'e'],
+['Number 3 in French?',['Trois','Deux','Un','Quatre'],'Trois'],
+['Hello in French?',['Bonjour','Salut','Aloha','Hi'],'Bonjour'],
+['Goodbye in French?',['Au revoir','Salut','Adieu','Hello'],'Au revoir']]
+};
+
+// ---------------- LOGIN ----------------
+function login(role){
+let name=document.getElementById('nameInput').value.trim();
+if(!name){alert('Enter name'); return;}
+currentUser=name; currentRole=role;
+if(role==='student' && !students.includes(name)) students.push(name);
+document.getElementById('loginPage').style.display='none';
+document.getElementById('app').style.display='flex';
+document.getElementById('welcomeHome').innerText=`Welcome ${name}!`;
+if(role==='teacher') document.getElementById('teacherOnly').style.display='block';
+document.getElementById('userRoleTitle').innerText=`Welcome ${name}`;
+populateSubjects();
+}
+
+// ---------------- SIDEBAR ----------------
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('collapsed');}
+function showPage(page){
+document.querySelectorAll('.content > div').forEach(d=>d.style.display='none');
+document.getElementById(page).style.display='block';
+if(page==='timedQuizPage') startTimedQuiz();
+if(page==='rewardsPage') updateRewards();
+if(page==='progressPage') updateProgress();
+}
+
+// ---------------- SUBJECTS & TOPICS ----------------
+function populateSubjects(){
+let grid=document.getElementById('subjectGrid'); grid.innerHTML='';
+for(let s in subjects){
+let btn=document.createElement('div'); btn.className='subject-card'; btn.innerText=s;
+btn.onclick=()=>{currentSubject=s;populateTopics(s);};
+grid.appendChild(btn);
+}
+}
+function populateTopics(subject){
+let container=document.getElementById('topicContainer'); container.innerHTML='';
+subjects[subject].topics.forEach(t=>{
+let btn=document.createElement('div'); btn.className='topic-card'; btn.innerText=t;
+btn.onclick=()=>{currentTopic=t;displayMindmap(subject,t);};
+container.appendChild(btn);
+});
+}
+
+// ---------------- MINDMAP ----------------
+function displayMindmap(subject,topic){
+let container=document.getElementById('mindmapContainer'); container.innerHTML='';
+for(let t in mindmapData[subject]){
+let div=document.createElement('div'); div.className='mindmap-bubble'; div.innerText=t;
+div.onclick=()=>document.getElementById('mindmapExplanation').innerText=mindmapData[subject][t];
+container.appendChild(div);
+}
+document.getElementById('mindmapExplanation').innerText=mindmapData[subject][topic];
+}
+
+// ---------------- QUIZ ----------------
+function populateQuiz(){if(!currentSubject){alert('Select subject'); return;}
+let container=document.getElementById('quizContainer'); container.innerHTML='';
+quizData[currentSubject].forEach((q,i)=>{
+let div=document.createElement('div'); div.className='quiz-card';
+div.innerHTML=`<b>Q${i+1}:</b> ${q[0]}<br>`+q[1].map((o,j)=>`<input type="radio" name="q${i}" value="${o}" id="q${i}${j}"><label for="q${i}${j}"> ${o}</label><br>`).join('');
+container.appendChild(div);
+});
+container.innerHTML+=`<button class="role-btn" onclick="submitQuiz()">Submit</button>`;
+}
+function submitQuiz(){let score=0;
+quizData[currentSubject].forEach((q,i)=>{
+let opts=document.getElementsByName(`q${i}`); opts.forEach(o=>{if(o.checked && o.value===q[2]) score++;});
+}); alert(`You scored ${score}/${quizData[currentSubject].length}`); points+=score*10; updateRewards();
+}
+
+// ---------------- WORKSHEET ----------------
+function populateWorksheet(){if(!currentSubject){alert('Select subject'); return;}
+let container=document.getElementById('worksheetContainer'); container.innerHTML='';
+quizData[currentSubject].forEach((q,i)=>{let div=document.createElement('div'); div.className='worksheet-card'; div.innerHTML=`Q${i+1}: ${q[0]}`; container.appendChild(div);});
+}
+
+// ---------------- HOMEWORK ----------------
+function submitHW(){let hw=document.getElementById('hwText').value.trim(); if(!hw){alert('Enter homework'); return;}
+homeworkData.push({student:currentUser,text:hw}); document.getElementById('hwSubmitMsg').innerText='Homework submitted!'; document.getElementById('hwText').value=''; updateProgress();
+}
+
+// ---------------- STUDENT LIST ----------------
+function updateStudentList(){document.getElementById('studentList').innerHTML=students.join('<br>');}
+
+// ---------------- TEACHER HOMEWORK ----------------
+function updateAllHW(){let html=''; homeworkData.forEach(hw=>{html+=`<div class="hw-card"><b>${hw.student}</b>: ${hw.text}</div>`;}); document.getElementById('allHW').innerHTML=html;}
+
+// ---------------- CHAT ----------------
+document.getElementById('sendBtn').addEventListener('click',()=>{let msg=document.getElementById('chatInput').value.trim(); if(!msg) return;
+chatHistory.push({user:currentUser,msg:msg}); document.getElementById('chatContainer').innerHTML+=`<b>${currentUser}:</b> ${msg}<br>`; document.getElementById('chatInput').value='';});
+
+// ---------------- NEW FEATURES ----------------
+function getAISummary(){const topic=document.getElementById('aiTopicInput').value.trim(); if(!topic){alert('Enter topic'); return;}
+document.getElementById('aiOutput').innerText=`Summary for ${topic}: Quick key points and overview.`;
+}
+function exportMindmap(){html2canvas(document.getElementById('mindmapContainer')).then(canvas=>{let link=document.createElement('a'); link.download='mindmap.png'; link.href=canvas.toDataURL(); link.click(); document.getElementById('exportMsg').innerText='Mindmap downloaded!';});}
+
+function startTimedQuiz(){if(!currentSubject){alert('Select subject'); return;}
+let html=''; quizData[currentSubject].forEach((q,index)=>{html+=`<div class='quiz-card'><b>Q${index+1}:</b> ${q[0]}<br>`+q[1].map((opt,i)=>`<input type="radio" name="tq${index}" value="${opt}" id="tq${index}${i}"><label for="tq${index}${i}"> ${opt}</label><br>`).join('')+'</div>';});
+html+=`<button class="role-btn" onclick="submitTimedQuiz()">Submit</button>`;
+document.getElementById('timedQuizContainer').innerHTML=html;
+timedQuizTime=60; document.getElementById('quizTimer').innerText=`Time Left: ${timedQuizTime}s`; clearInterval(timedQuizInterval);
+timedQuizInterval=setInterval(()=>{timedQuizTime--; document.getElementById('quizTimer').innerText=`Time Left: ${timedQuizTime}s`; if(timedQuizTime<=0){clearInterval(timedQuizInterval); submitTimedQuiz();}},1000);
+}
+
+function submitTimedQuiz(){clearInterval(timedQuizInterval); let score=0;
+quizData[currentSubject].forEach((q,index)=>{const opts=document.getElementsByName(`tq${index}`); opts.forEach(o=>{if(o.checked && o.value===q[2]) score++;});}); alert(`You scored ${score}/${quizData[currentSubject].length}`);
+points+=score*10; updateRewards();
+}
+
+function updateRewards(){document.getElementById('points').innerText=points;}
+function updateProgress(){document.getElementById('progressContainer').innerHTML=`<p>Name: ${currentUser}</p><p>Points: ${points}</p><p>Quizzes Completed: ${Math.floor(points/10)}</p><p>Homework Submitted: ${homeworkData.filter(hw=>hw.student===currentUser).length}</p>`;}
+
+document.querySelector('.nav-btn[onclick*="timedQuizPage"]').addEventListener('click', startTimedQuiz);
+document.querySelector('.nav-btn[onclick*="rewardsPage"]').addEventListener('click', updateRewards);
+document.querySelector('.nav-btn[onclick*="progressPage"]').addEventListener('click', updateProgress);
+
+// html2canvas lib
+let script=document.createElement('script'); script.src='https://html2canvas.hertzen.com/dist/html2canvas.min.js'; document.body.appendChild(script);
+</script>
+</body>
+</html>
